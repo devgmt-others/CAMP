@@ -3724,7 +3724,8 @@ window.addEventListener('load', function(){
 <div id="login-screen" style="
   display:none; position:fixed; inset:0; z-index:9999;
   background:linear-gradient(135deg,#1E3A5F 0%,#18283C 60%,#0D1F30 100%);
-  align-items:center; justify-content:center; flex-direction:column;">
+  align-items:center; justify-content:safe center; flex-direction:column;
+  overflow-y:auto; padding:24px 16px; box-sizing:border-box;">
 
   <!-- 로고 -->
   <div style="text-align:center; margin-bottom:32px;">
@@ -3806,6 +3807,11 @@ window.addEventListener('load', function(){
       <button onclick="updatePassword()" style="width:100%;padding:11px;background:#1E3A5F;color:#fff;border:none;border-radius:7px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">새 비밀번호 저장</button>
     </div>
   </div>
+  <footer aria-label="사업자 정보" style="margin-top:28px;max-width:600px;text-align:center;color:#C6D5E4;font-size:12px;line-height:1.8;">
+    <div>상호명: (주)광명테크 · 대표자명: 이미경</div>
+    <div>사업자등록번호: 504-81-49412 · 유선전화: 053-383-5770</div>
+    <div>사업장 주소: 대구광역시 수성구 알파시티1로 135</div>
+  </footer>
 </div>
 </body>
 </html>
