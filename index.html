@@ -410,26 +410,27 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
       <div class="card">
         <div class="card-header"><h3>요금제 안내</h3></div>
         <div class="card-body">
-          <div class="info-box">결제 기능은 단계적으로 준비하고 있습니다. 지금은 요금제와 이용 상태만 확인할 수 있습니다.</div>
+          <div class="info-box">요금제별 제공 기능을 확인해 주세요. 카드 결제는 현재 테스트 환경에서 확인할 수 있습니다.</div>
           <div class="form-grid" style="align-items:stretch;">
             <div style="border:1px solid var(--border);border-radius:8px;padding:16px;">
               <div style="font-size:14px;font-weight:800;color:var(--navy);">무료</div>
               <p style="margin-top:8px;font-size:12px;line-height:1.7;color:var(--gray);">기본 회계장부, 청구서, 수입·지출결의서를 이용할 수 있습니다.</p>
             </div>
             <div style="border:1px solid #E7C68D;border-radius:8px;padding:16px;background:#FFFDF8;">
-              <div style="font-size:14px;font-weight:800;color:#A96612;">유료</div>
+              <div style="font-size:14px;font-weight:800;color:#A96612;">유료 요금제</div>
               <p style="margin-top:8px;font-size:12px;line-height:1.7;color:var(--gray);">무료 기능에 더해 연간 예산·수입·지출을 정리한 회계보고서를 이용할 수 있습니다.</p>
+              <p style="margin-top:8px;font-size:12px;line-height:1.7;color:var(--gray);">가격: 10,000원 · 이용기간: 무제한</p>
+              <button type="button" id="portone-test-pay-button" class="btn btn-accent" onclick="beginPortOneTestPayment()">카드 결제하기</button>
+              <div id="portone-payment-help" role="status" aria-live="polite" style="margin-top:5px;font-size:11px;line-height:1.6;color:var(--gray);"></div>
             </div>
           </div>
           <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
             <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px;">결제수단 비교 테스트</div>
-            <p style="font-size:11px;line-height:1.65;color:var(--gray);margin-bottom:10px;">두 결제창 모두 테스트 금액 1,000원으로 흐름만 확인합니다. 이 단계에서는 실제 결제 승인 및 유료회원 전환을 하지 않습니다.</p>
+            <p style="font-size:11px;line-height:1.65;color:var(--gray);margin-bottom:10px;">포트원은 10,000원, 토스페이먼츠는 1,000원으로 결제 흐름을 테스트합니다. 이 단계에서는 실제 결제 승인 및 유료회원 전환을 하지 않습니다.</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" id="toss-test-pay-button" class="btn btn-accent" onclick="beginTossTestPayment()">💳 토스페이먼츠 테스트</button>
-              <button type="button" id="portone-test-pay-button" class="btn btn-outline" onclick="beginPortOneTestPayment()">💳 포트원 테스트</button>
             </div>
             <div id="toss-payment-help" role="status" aria-live="polite" style="margin-top:8px;font-size:11px;line-height:1.6;color:var(--gray);"></div>
-            <div id="portone-payment-help" role="status" aria-live="polite" style="margin-top:5px;font-size:11px;line-height:1.6;color:var(--gray);"></div>
           </div>
         </div>
       </div>
@@ -1115,7 +1116,7 @@ function showTossTestResult(){
   }
 }
 
-const PORTONE_TEST_AMOUNT = 1000;
+const PORTONE_TEST_AMOUNT = 10000;
 const PORTONE_TEST_ORDER_NAME = 'CAMP 유료회원 테스트';
 let portoneConfig = null;
 
@@ -1182,7 +1183,7 @@ async function beginPortOneTestPayment(){
     setPortOnePaymentHelp(error.message || '결제창을 준비하지 못했습니다.', true);
   }finally{
     button.disabled = false;
-    button.textContent = '💳 포트원 테스트';
+    button.textContent = '카드 결제하기';
   }
 }
 
