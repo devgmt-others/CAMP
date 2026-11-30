@@ -165,6 +165,20 @@ hr.div{border:none;border-top:1px solid var(--border);margin:14px 0;}
 .auth-result p{font-size:13px;line-height:1.8;color:var(--gray);overflow-wrap:anywhere;white-space:pre-line;}
 .auth-result .btn{justify-content:center;width:100%;margin-top:24px;padding:11px;font-size:14px;}
 
+/* 환불약관 */
+.policy-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(720px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:0;
+  border-radius:14px;background:var(--white);color:var(--dark);box-shadow:0 24px 70px rgba(13,31,48,.3);}
+.policy-dialog::backdrop{background:rgba(13,31,48,.6);backdrop-filter:blur(3px);}
+.policy-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;
+  background:var(--navy);color:var(--white);}
+.policy-head h2{font-size:16px;}.policy-close{border:0;background:transparent;color:var(--white);font-size:24px;line-height:1;cursor:pointer;}
+.policy-body{padding:20px;overflow:auto;max-height:calc(100dvh - 112px);font-size:12px;line-height:1.75;}
+.policy-body h3{margin:17px 0 5px;font-size:13px;color:var(--navy);}.policy-body h3:first-child{margin-top:0;}
+.policy-body ul{padding-left:18px;}.policy-note{margin-top:14px;padding:10px 12px;border-radius:6px;background:var(--light);color:var(--gray);}
+.policy-link{padding:0;border:0;background:none;color:var(--blue);font:inherit;text-decoration:underline;cursor:pointer;}
+.payment-consent{margin-top:13px;padding:11px 12px;border:1px solid var(--border);border-radius:6px;background:#F9FBFD;font-size:11px;line-height:1.7;color:var(--dark);}
+.payment-consent label{display:flex;align-items:flex-start;gap:7px;cursor:pointer;}.payment-consent input{margin-top:3px;flex:0 0 auto;}
+
 /* ══════════════════════════════════════════
    초기설정 - 과목 그리드
 ══════════════════════════════════════════ */
@@ -310,6 +324,42 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
     <form method="dialog"><button class="btn btn-primary" autofocus>확인</button></form>
   </div>
 </dialog>
+<dialog id="refund-policy-dialog" class="policy-dialog" aria-labelledby="refund-policy-title">
+  <div class="policy-head">
+    <h2 id="refund-policy-title">CAMP 환불 및 청약철회 약관</h2>
+    <button type="button" class="policy-close" aria-label="환불약관 닫기" onclick="closeRefundPolicy()">×</button>
+  </div>
+  <div class="policy-body">
+    <p><strong>시행일: 2026년 11월 30일</strong></p>
+    <h3>1. 적용 대상 및 상품</h3>
+    <p>본 약관은 주식회사 광명테크(이하 “회사”)가 제공하는 CAMP 유료 요금제의 결제, 청약철회 및 환불에 적용됩니다. 유료 요금제는 회계보고서 기능을 이용할 수 있는 디지털 콘텐츠이며, 판매가격은 결제 화면에 표시된 금액(현재 10,000원), 이용기간은 무제한입니다.</p>
+    <h3>2. 청약철회</h3>
+    <ul>
+      <li>회원은 「전자상거래 등에서의 소비자보호에 관한 법률」에 따라 계약내용을 제공받은 날 또는 결제일 중 늦은 날부터 7일 이내에 청약철회를 신청할 수 있습니다.</li>
+      <li>서비스의 내용이 표시·광고 또는 계약 내용과 다르게 이행된 경우, 서비스를 제공받은 날부터 3개월 이내 또는 그 사실을 안 날부터 30일 이내에 청약철회를 신청할 수 있습니다.</li>
+      <li>법령상 청약철회가 제한되는 사유가 있더라도, 회사의 귀책사유 또는 법령에 따른 환불 사유가 있는 경우에는 이 약관의 제한보다 관계 법령을 우선 적용합니다.</li>
+    </ul>
+    <h3>3. 디지털 콘텐츠 제공 및 청약철회 제한</h3>
+    <p>유료 요금제 결제가 완료되면 회계보고서 기능이 즉시 제공됩니다. 디지털 콘텐츠의 제공이 개시된 경우에는 관계 법령에서 정한 요건과 회원의 별도 동의가 충족된 범위에서 청약철회가 제한될 수 있습니다. 회사는 결제 전에 이 사실을 명확히 안내하고 별도의 동의를 받습니다.</p>
+    <h3>4. 환불 사유 및 금액</h3>
+    <ul>
+      <li>법정 청약철회가 가능한 경우: 이미 납부한 결제금액 전액을 환불합니다.</li>
+      <li>중복 결제, 시스템 오류 또는 회사의 귀책사유로 정상 이용이 불가능한 경우: 사실 확인 후 전액 환불 또는 회원이 선택한 보완 조치를 제공합니다.</li>
+      <li>법정 청약철회 제한 사유가 발생한 뒤의 단순 변심 환불은 제한될 수 있습니다. 다만, 관련 법령에 따라 환불이 필요한 경우에는 법령을 따릅니다.</li>
+    </ul>
+    <h3>5. 신청 방법 및 처리 절차</h3>
+    <ol>
+      <li>아래 고객센터로 가입 이메일, 결제일시, 주문·결제번호 및 환불 사유를 알려 신청합니다.</li>
+      <li>회사는 접수 후 결제 및 이용 이력을 확인하고, 필요한 경우 추가 자료를 요청할 수 있습니다.</li>
+      <li>환불이 승인되면 원칙적으로 원 결제수단의 취소 또는 환불 방식으로 처리합니다.</li>
+    </ol>
+    <h3>6. 환불 소요 기간</h3>
+    <p>회사는 청약철회 또는 환불이 확정된 날부터 3영업일 이내에 환불 또는 결제 취소에 필요한 조치를 합니다. 카드사·결제대행사 등 결제수단 제공자의 처리 기간에 따라 실제 카드 승인취소 또는 입금 시점은 달라질 수 있습니다. 환불이 지연되는 경우 관계 법령에 따른 지연배상금이 적용될 수 있습니다.</p>
+    <h3>7. 고객센터 및 분쟁 처리</h3>
+    <p>상호명: 주식회사 광명테크 · 대표자: 이미경<br>전화: 053-383-5770 · 주소: 대구광역시 수성구 알파시티1로 135</p>
+    <p class="policy-note">본 약관에서 정하지 않은 사항은 「전자상거래 등에서의 소비자보호에 관한 법률」 등 관계 법령 및 회사의 이용약관에 따릅니다.</p>
+  </div>
+</dialog>
 <div id="app">
 
 <!-- ════════ 사이드바 ════════ -->
@@ -420,7 +470,11 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
               <div style="font-size:14px;font-weight:800;color:#A96612;">유료 요금제</div>
               <p style="margin-top:8px;font-size:12px;line-height:1.7;color:var(--gray);">무료 기능에 더해 연간 예산·수입·지출을 정리한 회계보고서를 이용할 수 있습니다.</p>
               <p style="margin-top:8px;font-size:12px;line-height:1.7;color:var(--gray);">가격: 10,000원 · 이용기간: 무제한</p>
-              <button type="button" id="portone-test-pay-button" class="btn btn-accent" onclick="beginPortOneTestPayment()">카드 결제하기</button>
+              <p style="margin-top:8px;font-size:11px;line-height:1.65;color:var(--gray);">결제 전 <button type="button" class="policy-link" onclick="openRefundPolicy()">환불 및 청약철회 약관</button>을 확인해 주세요.</p>
+              <div class="payment-consent">
+                <label><input type="checkbox" id="digital-content-consent"> <span>결제 후 회계보고서 디지털 콘텐츠가 즉시 제공됨을 확인했으며, 제공 개시 후에는 관계 법령 및 환불약관에 따라 청약철회가 제한될 수 있음에 동의합니다.</span></label>
+              </div>
+              <button type="button" id="portone-test-pay-button" class="btn btn-accent" style="margin-top:12px;" onclick="beginPortOneTestPayment()">카드 결제하기</button>
               <div id="portone-payment-help" role="status" aria-live="polite" style="margin-top:5px;font-size:11px;line-height:1.6;color:var(--gray);"></div>
             </div>
           </div>
@@ -1033,6 +1087,23 @@ const TOSS_TEST_AMOUNT = 1000;
 const TOSS_TEST_ORDER_NAME = 'CAMP 유료회원 테스트';
 let tossClientKey = null;
 
+function openRefundPolicy(){
+  const dialog = document.getElementById('refund-policy-dialog');
+  if(dialog && !dialog.open) dialog.showModal();
+}
+
+function closeRefundPolicy(){
+  const dialog = document.getElementById('refund-policy-dialog');
+  if(dialog && dialog.open) dialog.close();
+}
+
+function hasDigitalContentConsent(){
+  const consent = document.getElementById('digital-content-consent');
+  if(consent && consent.checked) return true;
+  toast('결제 전 디지털 콘텐츠 제공 및 청약철회 제한 안내에 동의해 주세요.', 'err');
+  return false;
+}
+
 function setTossPaymentHelp(message, isError=false){
   const el = document.getElementById('toss-payment-help');
   if(!el) return;
@@ -1064,6 +1135,7 @@ function createTossTestOrderId(){
 async function beginTossTestPayment(){
   const button = document.getElementById('toss-test-pay-button');
   if(!button) return;
+  if(!hasDigitalContentConsent()) return;
   if(!window.TossPayments){
     setTossPaymentHelp('토스페이먼츠 SDK를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.', true);
     return;
@@ -1152,6 +1224,7 @@ function createPortOneTestPaymentId(){
 async function beginPortOneTestPayment(){
   const button = document.getElementById('portone-test-pay-button');
   if(!button) return;
+  if(!hasDigitalContentConsent()) return;
   if(!window.PortOne){
     setPortOnePaymentHelp('포트원 SDK를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.', true);
     return;
@@ -3812,6 +3885,7 @@ window.addEventListener('load', function(){
     <div>상호명: (주)광명테크 · 대표자명: 이미경</div>
     <div>사업자등록번호: 504-81-49412 · 유선전화: 053-383-5770</div>
     <div>사업장 주소: 대구광역시 수성구 알파시티1로 135</div>
+    <div><button type="button" onclick="openRefundPolicy()" style="border:0;background:none;color:#D8E8F7;font:inherit;text-decoration:underline;cursor:pointer;">환불 및 청약철회 약관</button></div>
   </footer>
 </div>
 </body>
