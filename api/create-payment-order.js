@@ -16,7 +16,8 @@ export default async function handler(request, response) {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publicKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !publicKey || !serviceKey) {
+  if (!url || !publicKey || !serviceKey || !process.env.PORTONE_API_SECRET ||
+      !process.env.PORTONE_STORE_ID || !process.env.PORTONE_CHANNEL_KEY) {
     console.error('결제 요청 생성에 필요한 Supabase 서버 설정이 누락되었습니다.');
     return response.status(503).json({ error: '결제 서비스를 준비하지 못했습니다.' });
   }

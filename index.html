@@ -1190,8 +1190,6 @@ function showTossTestResult(){
   }
 }
 
-const PORTONE_TEST_AMOUNT = 10000;
-const PORTONE_TEST_ORDER_NAME = 'CAMP 유료회원 결제';
 let portoneConfig = null;
 
 function setPortOnePaymentHelp(message, isError=false){
@@ -1215,17 +1213,28 @@ async function loadPortOneConfig(){
   return portoneConfig;
 }
 
-function createPortOneTestPaymentId(){
-  const random = window.crypto?.randomUUID
-    ? window.crypto.randomUUID().replace(/-/g, '')
-    : Date.now().toString(36) + Math.random().toString(36).slice(2);
-  // KPN 결제창의 MxIssueNO는 32바이트, 영문과 숫자만 허용합니다.
-  return 'camp' + random.slice(0, 28);
+async function callPaymentApi(path, body){
+  const { data, error } = await supabaseClient.auth.getSession();
+  if(error || !data?.session?.access_token || data.session.user?.id !== activeAccountId){
+    throw new Error('로그인 상태를 확인할 수 없습니다. 다시 로그인해 주세요.');
+  }
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + data.session.access_token },
+    body: JSON.stringify(body)
+  });
+  const result = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(result.error || '결제 요청을 처리하지 못했습니다.');
+  return result;
 }
 
 async function beginPortOneTestPayment(){
   const button = document.getElementById('portone-test-pay-button');
-  if(!button) return;
+  if(!button || button.disabled) return;
+  if(isPaidMember()){
+    setPortOnePaymentHelp('이미 유료 요금제를 이용 중입니다.');
+    return;
+  }
   if(!hasDigitalContentConsent()) return;
   if(!window.PortOne){
     setPortOnePaymentHelp('포트원 SDK를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.', true);
@@ -1235,29 +1244,51 @@ async function beginPortOneTestPayment(){
   button.disabled = true;
   button.textContent = '결제창 준비 중…';
   setPortOnePaymentHelp('결제창을 준비하고 있습니다.');
+  let paymentId = null;
+  let paymentStarted = false;
+  let paymentVerified = false;
   try{
     const config = await loadPortOneConfig();
-    const paymentId = createPortOneTestPaymentId();
-    const redirectUrl = window.location.origin + window.location.pathname + '?portone_test_result=return';
+    const order = await callPaymentApi('/api/create-payment-order', {});
+    if(typeof order.paymentId !== 'string' || !/^camp[a-f0-9]{28}$/.test(order.paymentId) ||
+       !Number.isInteger(order.amount) || order.amount <= 0 || order.currency !== 'KRW' || !order.orderName){
+      throw new Error('결제 요청 정보를 확인하지 못했습니다.');
+    }
+    paymentId = order.paymentId;
+    paymentStarted = true;
     const response = await window.PortOne.requestPayment({
       storeId: config.storeId,
       channelKey: config.channelKey,
       paymentId,
-      orderName: PORTONE_TEST_ORDER_NAME,
-      totalAmount: PORTONE_TEST_AMOUNT,
-      currency: 'KRW',
-      payMethod: 'CARD',
-      redirectUrl
+      orderName: order.orderName,
+      totalAmount: order.amount,
+      currency: order.currency,
+      payMethod: 'CARD'
     });
-    if(response && response.code !== undefined){
+    if(response?.code !== undefined){
+      paymentStarted = false;
       throw new Error(response.message || '포트원 결제를 진행하지 못했습니다.');
     }
-    setPortOnePaymentHelp('결제 요청을 완료했습니다. 결제 내역을 확인해 주세요.');
+    if(!response || response.paymentId !== paymentId){
+      throw new Error('결제 결과를 확인하지 못했습니다.');
+    }
+    button.textContent = '결제 확인 중…';
+    setPortOnePaymentHelp('결제 내역을 확인하고 있습니다.');
+    const confirmation = await callPaymentApi('/api/complete-payment', { paymentId });
+    if(confirmation.status !== 'paid') throw new Error('결제 확인 결과가 올바르지 않습니다.');
+    paymentVerified = true;
+    await loadAccountProfile(activeAccountId);
+    setPortOnePaymentHelp(isPaidMember()
+      ? '결제가 완료되어 유료 요금제가 적용되었습니다.'
+      : '결제가 확인되었습니다. 요금제 표시가 갱신되지 않으면 다시 로그인해 주세요.');
   }catch(error){
     console.error('포트원 결제창 오류:', error);
-    setPortOnePaymentHelp(error.message || '결제창을 준비하지 못했습니다.', true);
+    const message = paymentStarted && !paymentVerified
+      ? '결제 결과를 확인하지 못했습니다. 중복 결제를 피하려면 다시 결제하지 말고 관리자에게 문의해 주세요. 결제번호: ' + paymentId
+      : (error.message || '결제를 진행하지 못했습니다.');
+    setPortOnePaymentHelp(message, true);
   }finally{
-    button.disabled = false;
+    button.disabled = paymentStarted && !paymentVerified;
     button.textContent = '카드 결제하기';
   }
 }
